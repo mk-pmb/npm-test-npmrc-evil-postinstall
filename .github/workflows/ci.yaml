@@ -19,31 +19,38 @@ jobs:
     strategy:
       matrix:
         npm_version:
-          - '6'
-          - '7'
-          - '8'
-          - '9'
-          - '10'
-          - '11'
-          - 'latest'
+          - 6
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          - 12
+          - latest
         node_version:
-          - '8.x'
-          - '12.x'
-          - '16.x'
-          - '20.x'
+          - 8
+          - 12
+          - 16
+          - 20
+          - 22
+          - 24
         npm_install_opt:
           - ''
           - ' --ignore-scripts=true'
       fail-fast: False
 
-    name: 'npm ${{ matrix.npm_version }} ${{ matrix.npm_install_opt }} | node ${{ matrix.node_version }}'
+    name: >
+      npm ${{ matrix.npm_version }} ${{ matrix.npm_install_opt }}
+      | node ${{ matrix.node_version }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: mk-pmb/github-ci-util-2405-pmb/act/install@v1
         with:
           nodejs_version: ${{ matrix.node_version }}
           npm_version: ${{ matrix.npm_version }}
+        env:
+          IBM_AUDIT_CI_FLAGS: 'skip_on_nodejs_older_than_v22'
 
       - run: ghciu npm config --location=user set ignore-scripts=true
       - run: ghciu npm install ${{ matrix.npm_install_opt }} .
